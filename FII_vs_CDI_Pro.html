@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FII vs CDI</title>
+<style>
+body{font-family:Arial;margin:0;background:#eef2f7}
+.header{background:#1F4E78;color:#fff;padding:18px;text-align:center}
+.card{background:#fff;margin:12px;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+input{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;border:none;border-radius:8px;background:#1F4E78;color:#fff;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#f7f9fc;padding:10px;border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="header">
+<h2>📊 FII vs CDI</h2>
+<div>Compare FIIs com a renda fixa</div>
+</div>
+
+<div class="card">
+<label>Dividendo Mensal (R$)</label>
+<input id="div" value="1.10">
+<label>Preço Atual (R$)</label>
+<input id="preco" value="150">
+<label>CDI Anual (%)</label>
+<input id="cdi" value="14.15">
+<label>Meta CDI (%)</label>
+<input id="meta" value="120">
+<label>IR (%)</label>
+<input id="ir" value="22.5">
+<button onclick="calc()">Analisar</button>
+</div>
+
+<div class="card">
+<div class="grid">
+<div class="kpi"><b>Preço Justo</b><div id="justo"></div></div>
+<div class="kpi"><b>DY Mensal</b><div id="dy"></div></div>
+<div class="kpi"><b>% CDI Equiv.</b><div id="eq"></div></div>
+<div class="kpi"><b>Status</b><div id="status"></div></div>
+</div>
+</div>
+
+<div class="card">
+<h3>🎯 Preços-Alvo</h3>
+<table>
+<thead><tr><th>Meta</th><th>Preço</th></tr></thead>
+<tbody id="tbl"></tbody>
+</table>
+</div>
+
+<script>
+function precoAlvo(div,cdi,meta,ir){
+ let taxa=((1+(cdi*(meta/100)))**(1/12)-1)*(1-ir);
+ return div/taxa;
+}
+function calc(){
+ let div=parseFloat(document.getElementById('div').value);
+ let preco=parseFloat(document.getElementById('preco').value);
+ let cdi=parseFloat(document.getElementById('cdi').value)/100;
+ let meta=parseFloat(document.getElementById('meta').value);
+ let ir=parseFloat(document.getElementById('ir').value)/100;
+
+ let justo=precoAlvo(div,cdi,meta,ir);
+ let dy=div/preco;
+ let eq=(((((1+dy)**12)-1)/(1-ir))/cdi)*100;
+
+ let status="🔴 CARO";
+ if(preco<justo) status="🟢 BARATO";
+ else if(preco<=justo*1.1) status="🟡 JUSTO";
+
+ document.getElementById('justo').innerHTML="R$ "+justo.toFixed(2);
+ document.getElementById('dy').innerHTML=(dy*100).toFixed(2)+"%";
+ document.getElementById('eq').innerHTML=eq.toFixed(1)+"%";
+ document.getElementById('status').innerHTML=status;
+
+ let metas=[100,120,150,200];
+ let html="";
+ metas.forEach(m=>{
+   html+=`<tr><td>${m}% CDI</td><td>R$ ${precoAlvo(div,cdi,m,ir).toFixed(2)}</td></tr>`;
+ });
+ document.getElementById('tbl').innerHTML=html;
+}
+calc();
+</script>
+</body>
+</html>
